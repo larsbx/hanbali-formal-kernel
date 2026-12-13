@@ -1,0 +1,15 @@
+name = "hanbaliFormalKernel"
+version = "0.1.0"
+defaultTargets = ["HanbaliFormalKernel", "KernelChecks"]
+
+[[require]]
+name = "usul"
+git = "https://github.com/larsbx/usul-al-fiqh-deontic-circuits.git"
+rev = "6df5be0b5d12bd36a0696a9052fc90b9b08e28e9"
+subDir = "formal/lean"
+
+[[lean_lib]]
+name = "HanbaliFormalKernel"
+
+[[lean_lib]]
+name = "KernelChecks"

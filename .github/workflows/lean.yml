@@ -1,0 +1,21 @@
+name: Lean
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Disallow proof-placeholder warnings
+        run: |
+          lake env lean -DwarningAsError=true HanbaliFormalKernel.lean
+          lake env lean -DwarningAsError=true KernelChecks.lean
