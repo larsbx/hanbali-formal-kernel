@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-EXPECTED = set(["Hanbali.andGuard_assoc","Hanbali.andGuard_satisfied_iff","Hanbali.incomplete_not_permitted","Hanbali.unclassified_not_permitted","Hanbali.worship_requires_explicit_authorization","Hanbali.permit_requires_certified_satisfied_domain","Hanbali.guard_blocker","Hanbali.resolve_retains_inputs","Hanbali.resolution_review_required","Hanbali.selected_exact","Hanbali.disagreement_not_selected","Hanbali.resolution_empty","Hanbali.resolveAt_mismatch","Hanbali.no_ruling_not_mubah"])
+EXPECTED = set(["Hanbali.andGuard_assoc","Hanbali.andGuard_satisfied_iff","Hanbali.incomplete_not_permitted","Hanbali.unclassified_not_permitted","Hanbali.worship_requires_explicit_authorization","Hanbali.permit_requires_certified_satisfied_domain","Hanbali.guard_blocker","Hanbali.verifyCoverage_certified_iff","Hanbali.verifyCoverage_incomplete_iff","Hanbali.verifiedDomain_ne_none_iff","Hanbali.receipt_permit_requires_valid","Hanbali.resolve_retains_inputs","Hanbali.resolution_review_required","Hanbali.selected_exact","Hanbali.disagreement_not_selected","Hanbali.resolution_empty","Hanbali.resolveAt_mismatch","Hanbali.no_ruling_not_mubah"])
 PINS = {"usul":"6df5be0b5d12bd36a0696a9052fc90b9b08e28e9"}
 ALLOWED = {"propext", "Quot.sound"}
 RECEIPT = re.compile(
