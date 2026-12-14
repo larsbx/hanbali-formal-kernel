@@ -14,7 +14,47 @@ def malformed : Candidate Nat := { a with source := { sampleRef with passageEnd 
 def disputed : Candidate Nat := { b with status := .contested }
 def rejected : Candidate Nat := { b with status := .rejected }
 
+def completeCoverage : FiniteCoverageReceipt Nat Nat :=
+  { version := 1
+    declaredRules := [10, 20]
+    replayedRules := [10, 20]
+    declaredExceptions := [30]
+    replayedExceptions := [30] }
+
+def duplicateCoverage : FiniteCoverageReceipt Nat Nat :=
+  { completeCoverage with replayedRules := [10, 10, 20] }
+
+def missingExceptionCoverage : FiniteCoverageReceipt Nat Nat :=
+  { completeCoverage with replayedExceptions := [] }
+
+def zeroVersionCoverage : FiniteCoverageReceipt Nat Nat :=
+  { completeCoverage with version := 0 }
+
+def classifiedScope : ScopeClassificationReceipt :=
+  { version := 1, domain := some .ada, sources := [sampleRef] }
+
+def emptySourceScope : ScopeClassificationReceipt :=
+  { version := 1, domain := some .ada, sources := [] }
+
+def unclassifiedScope : ScopeClassificationReceipt :=
+  { version := 1, domain := none, sources := [sampleRef] }
+
 example : sampleRef.WellFormed := by decide
+example : completeCoverage.Valid := by decide
+example : verifyCoverage completeCoverage = .certified := by decide
+example : verifyCoverage duplicateCoverage = .incomplete := by decide
+example : verifyCoverage missingExceptionCoverage = .incomplete := by decide
+example : verifyCoverage zeroVersionCoverage = .incomplete := by decide
+example : classifiedScope.Valid := by decide
+example : verifiedDomain classifiedScope = some .ada := by decide
+example : verifiedDomain emptySourceScope = none := by decide
+example : verifiedDomain unclassifiedScope = none := by decide
+example : defaultDecisionWithReceipts completeCoverage classifiedScope
+    .satisfied .absent = .candidatePermitted := by decide
+example : defaultDecisionWithReceipts missingExceptionCoverage classifiedScope
+    .satisfied .absent = .pending := by decide
+example : defaultDecisionWithReceipts completeCoverage emptySourceScope
+    .satisfied .absent = .pending := by decide
 example : resolveCandidates [a, b] = .conflict [a, b] := by decide
 example : resolveCandidates [b, a] = .conflict [b, a] := by decide
 example : resolveCandidates [a, c] = .selected 1 [a, c] := by decide
@@ -38,6 +78,10 @@ example : defaultDecision none .certified .satisfied .attested = .pending := by 
 #print axioms unclassified_not_permitted
 #print axioms worship_requires_explicit_authorization
 #print axioms permit_requires_certified_satisfied_domain
+#print axioms verifyCoverage_certified_iff
+#print axioms verifyCoverage_incomplete_iff
+#print axioms verifiedDomain_ne_none_iff
+#print axioms receipt_permit_requires_valid
 #print axioms guard_blocker
 #print axioms resolve_retains_inputs
 #print axioms resolution_review_required
