@@ -139,6 +139,12 @@ def FiniteCoverageReceipt.Valid {Rule Exception : Type}
   receipt.declaredRules = receipt.replayedRules ∧
   receipt.declaredExceptions = receipt.replayedExceptions
 
+instance finiteCoverageValidDecidable {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) : Decidable receipt.Valid := by
+  unfold FiniteCoverageReceipt.Valid
+  infer_instance
+
 def verifyCoverage {Rule Exception : Type}
     [DecidableEq Rule] [DecidableEq Exception]
     (receipt : FiniteCoverageReceipt Rule Exception) : Coverage :=
@@ -169,7 +175,12 @@ structure ScopeClassificationReceipt where
 
 def ScopeClassificationReceipt.Valid (receipt : ScopeClassificationReceipt) : Prop :=
   receipt.version ≠ 0 ∧ receipt.domain ≠ none ∧ receipt.sources ≠ [] ∧
-  ∀ source ∈ receipt.sources, source.WellFormed
+  receipt.sources.all (fun source => decide source.WellFormed) = true
+
+instance scopeClassificationValidDecidable
+    (receipt : ScopeClassificationReceipt) : Decidable receipt.Valid := by
+  unfold ScopeClassificationReceipt.Valid
+  infer_instance
 
 def verifiedDomain (receipt : ScopeClassificationReceipt) : Option Usul.Domain :=
   if receipt.Valid then receipt.domain else none
@@ -178,9 +189,9 @@ theorem verifiedDomain_ne_none_iff (receipt : ScopeClassificationReceipt) :
     verifiedDomain receipt ≠ none ↔ receipt.Valid := by
   constructor
   · intro h
-    by_contra hv
-    have : verifiedDomain receipt = none := by simp [verifiedDomain, hv]
-    exact h this
+    by_cases hv : receipt.Valid
+    · exact hv
+    · simp [verifiedDomain, hv] at h
   · intro hv
     simpa [verifiedDomain, hv] using hv.2.1
 
