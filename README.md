@@ -23,6 +23,7 @@ carrier, order, source digest shape or registry semantics is introduced.
   guards and classified scope. The worship branch additionally requires explicit
   attested authorization. This output is not a ruling, contract validity, acceptance
   of a proof or registry admission.
+- Coverage and scope are now computed from versioned receipts rather than accepted as free labels. A finite coverage receipt must have nonzero version, duplicate-free canonical rule and exception lists, and literal declared/replayed equality. A scope receipt must have nonzero version, an explicit domain, at least one source-reference shape, and no malformed source-reference shapes.
 - Editorial candidates retain their original source references and review status.
   Malformed, disputed or unreviewed evidence prevents selection; disagreeing attested
   values are conflicts; no eligible evidence is unresolved. All input records are
@@ -53,8 +54,7 @@ outside this kernel's dependency closure.
 
 1. Bind canonical source bytes and editorial attestations to independently checked
    IDA registries, including rejected/revoked and stale-snapshot controls.
-2. Formalize finite coverage witnesses, versioned scope classification, evidence
-   and exception completeness; do not replace them with a free assertion.
+2. Bind the executable finite-coverage and versioned-scope receipt schemas to independently produced corpus and interpretation artifacts; prove their canonical enumeration producers complete for each explicitly delimited domain.
 3. Require comparable question and interpretation profile keys; implement precedence
    as an externally evidenced rule relation, preserving incomparable alternatives.
 4. Supply independent replay controls and explicit source-to-interpretation

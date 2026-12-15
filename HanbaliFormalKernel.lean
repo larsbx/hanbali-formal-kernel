@@ -115,6 +115,111 @@ theorem permit_requires_certified_satisfied_domain
   | some d => cases d <;> cases coverage <;> cases guards <;> cases authorization <;>
     simp_all [defaultDecision]
 
+/--
+Executable finite-coverage receipt. The two ordered lists on each side are
+canonical enumerations supplied by distinct stages. Certification requires a
+nonzero schema version, duplicate-free enumerations and literal equality.
+This checks finite replay completeness only; it does not establish that the
+declared universe is jurisprudentially complete.
+-/
+structure FiniteCoverageReceipt (Rule Exception : Type) where
+  version : Nat
+  declaredRules : List Rule
+  replayedRules : List Rule
+  declaredExceptions : List Exception
+  replayedExceptions : List Exception
+  deriving DecidableEq, Repr
+
+def FiniteCoverageReceipt.Valid {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) : Prop :=
+  receipt.version ≠ 0 ∧
+  receipt.declaredRules.Nodup ∧ receipt.replayedRules.Nodup ∧
+  receipt.declaredExceptions.Nodup ∧ receipt.replayedExceptions.Nodup ∧
+  receipt.declaredRules = receipt.replayedRules ∧
+  receipt.declaredExceptions = receipt.replayedExceptions
+
+instance finiteCoverageValidDecidable {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) : Decidable receipt.Valid := by
+  unfold FiniteCoverageReceipt.Valid
+  infer_instance
+
+def verifyCoverage {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) : Coverage :=
+  if receipt.Valid then .certified else .incomplete
+
+theorem verifyCoverage_certified_iff {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) :
+    verifyCoverage receipt = .certified ↔ receipt.Valid := by
+  simp [verifyCoverage]
+
+theorem verifyCoverage_incomplete_iff {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (receipt : FiniteCoverageReceipt Rule Exception) :
+    verifyCoverage receipt = .incomplete ↔ ¬ receipt.Valid := by
+  simp [verifyCoverage]
+
+/--
+Versioned classification receipt. A usable classification needs a nonzero
+schema version, an explicit domain, at least one source reference, and only
+well-formed source-reference shapes. Well-formedness is not authentication.
+-/
+structure ScopeClassificationReceipt where
+  version : Nat
+  domain : Option Usul.Domain
+  sources : List SourceRef
+  deriving DecidableEq, Repr
+
+def ScopeClassificationReceipt.Valid (receipt : ScopeClassificationReceipt) : Prop :=
+  receipt.version ≠ 0 ∧ receipt.domain ≠ none ∧ receipt.sources ≠ [] ∧
+  receipt.sources.all (fun source => decide source.WellFormed) = true
+
+instance scopeClassificationValidDecidable
+    (receipt : ScopeClassificationReceipt) : Decidable receipt.Valid := by
+  unfold ScopeClassificationReceipt.Valid
+  infer_instance
+
+def verifiedDomain (receipt : ScopeClassificationReceipt) : Option Usul.Domain :=
+  if receipt.Valid then receipt.domain else none
+
+theorem verifiedDomain_ne_none_iff (receipt : ScopeClassificationReceipt) :
+    verifiedDomain receipt ≠ none ↔ receipt.Valid := by
+  constructor
+  · intro h
+    by_cases hv : receipt.Valid
+    · exact hv
+    · simp [verifiedDomain, hv] at h
+  · intro hv
+    simpa [verifiedDomain, hv] using hv.2.1
+
+/--
+The default workflow consumes computed receipt results rather than free
+`Coverage.certified` or an unverified domain. It still yields only a workflow
+candidate and cannot authenticate the receipt sources.
+-/
+def defaultDecisionWithReceipts {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (coverage : FiniteCoverageReceipt Rule Exception)
+    (scope : ScopeClassificationReceipt)
+    (guards : GuardState) (authorization : AuthorizationEvidence) : DefaultDecision :=
+  defaultDecision (verifiedDomain scope) (verifyCoverage coverage) guards authorization
+
+theorem receipt_permit_requires_valid {Rule Exception : Type}
+    [DecidableEq Rule] [DecidableEq Exception]
+    (coverage : FiniteCoverageReceipt Rule Exception)
+    (scope : ScopeClassificationReceipt)
+    (guards : GuardState) (authorization : AuthorizationEvidence)
+    (h : defaultDecisionWithReceipts coverage scope guards authorization =
+      .candidatePermitted) :
+    coverage.Valid ∧ scope.Valid := by
+  have required := permit_requires_certified_satisfied_domain
+    (verifiedDomain scope) (verifyCoverage coverage) guards authorization h
+  exact ⟨(verifyCoverage_certified_iff coverage).mp required.1,
+    (verifiedDomain_ne_none_iff scope).mp required.2.2⟩
+
 /-- Candidate metadata for one externally fixed question, not an admitted ruling. -/
 structure Candidate (α : Type) where
   value : α

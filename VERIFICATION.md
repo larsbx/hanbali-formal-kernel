@@ -21,6 +21,22 @@
   failure in `Usul.Cat.FactorCount`; the shared kernel imports selected modules
   outside that failing module's dependency closure.
 
+
+## Finite receipt extension
+
+The proposed extension adds 12 executable positive/adversarial examples around
+versioned finite coverage, duplicate and omitted enumeration entries, zero
+versions, missing scope sources and unclassified scope. It also adds four
+scoped proof endpoints to the axiom audit: exact characterization of certified
+and incomplete coverage, the scope-validity consequence of a usable domain,
+and the requirement that any receipt-driven permission candidate came from
+valid coverage and scope receipts.
+
+These checks establish only internal receipt correspondence. They do not prove
+that a declared finite rule/exception universe is substantively complete, and
+source-reference shape checks do not authenticate historical bytes. The
+dedicated hosted exact-head Lean job remains required before integration.
+
 The verification is mathematical and computational for the explicitly defined
 finite workflow. It does not authenticate historical citations, establish
 coverage of legal exceptions, determine a relied-upon school position, classify
